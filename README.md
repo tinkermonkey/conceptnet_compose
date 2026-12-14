@@ -1,8 +1,12 @@
-# ConceptNet 5.7 Local Deployment
+# ConceptNet 5.7, run locally
+
+conceptnet_compose runs the [ConceptNet](https://conceptnet.io/) 5.7 REST API on your own machine with Docker Compose. It is for developers and researchers who want to query ConceptNet's commonsense knowledge graph (34 million edges, and Numberbatch word vectors for similarity) without depending on the public API at api.conceptnet.io.
+
+ConceptNet itself is the work of Robyn Speer, Joshua Chin, Catherine Havasi and the other contributors to [commonsense/conceptnet5](https://github.com/commonsense/conceptnet5) ([Speer et al., 2017](https://arxiv.org/abs/1612.03975)). This repository only packages their API and their published data so they run in containers; it adds no knowledge of its own.
 
 ## Why this exists
 
-The official ConceptNet API ([api.conceptnet.io](https://api.conceptnet.io/)) is not available for self-hosting — the upstream [`conceptnet-deployment`](https://github.com/commonsense/conceptnet-deployment) repo targets AWS AMIs built with Packer/Puppet, and the [published Docker images](https://github.com/commonsense/conceptnet5/wiki/Docker) track ConceptNet 5.5.x, which is several major versions out of date. This project provides a Docker Compose stack that runs the same official `conceptnet_web` API ([5.7.0 from PyPI](https://pypi.org/project/ConceptNet/) + [GitHub source](https://github.com/commonsense/conceptnet5)) against a local PostgreSQL database loaded from the ConceptNet 5.7 assertions CSV.
+The upstream [`conceptnet-deployment`](https://github.com/commonsense/conceptnet-deployment) repo targets AWS AMIs built with Packer and Puppet, and the [published Docker images](https://github.com/commonsense/conceptnet5/wiki/Docker) track ConceptNet 5.5.x. This stack runs the same official `conceptnet_web` API ([5.7.0 from PyPI](https://pypi.org/project/ConceptNet/) and the [GitHub source](https://github.com/commonsense/conceptnet5)) against a local PostgreSQL database loaded from the ConceptNet 5.7 assertions CSV.
 
 ## How it works
 
@@ -65,6 +69,25 @@ The file is mounted into the API container at `/app/data/vectors/mini.h5`. Resta
 docker-compose up -d api
 curl http://localhost:8084/
 ```
+
+### 6. Check it works
+
+```bash
+curl "http://localhost:8084/c/en/dog?limit=2"
+```
+
+The answer is JSON-LD listing edges that start or end at `/c/en/dog`. To exercise every endpoint, run the test script from the host (it needs the `conceptnet5` and `requests` packages):
+
+```bash
+pip install conceptnet5 requests
+python test_api.py --url http://localhost:8084
+```
+
+`validate.sh` checks the setup before you start (Docker, Docker Compose, `.env`, the compose file and the service files).
+
+## Telemetry
+
+The API service is instrumented with [OpenTelemetry](https://opentelemetry.io/) (`services/api/telemetry.py`): it sends traces and logs over OTLP gRPC to `OTEL_EXPORTER_OTLP_ENDPOINT`. Set that variable in `.env` to your own collector. The default in `.env.example` and `docker-compose.yml` is an address on a private network that other machines won't reach.
 
 ## API endpoints
 
@@ -147,3 +170,11 @@ docker-compose down -v
 - [ConceptNet 5 data downloads](https://conceptnet.io/)
 - [conceptnet5 GitHub](https://github.com/commonsense/conceptnet5)
 - [Numberbatch embeddings](https://github.com/commonsense/conceptnet-numberbatch)
+
+## Contributing
+
+Issues and pull requests are welcome at [tinkermonkey/conceptnet_compose](https://github.com/tinkermonkey/conceptnet_compose/issues). `python test_api.py` against a loaded stack is the check to run before sending a change. Questions about ConceptNet's data or API belong upstream at [commonsense/conceptnet5](https://github.com/commonsense/conceptnet5).
+
+## License
+
+This repository has no license yet, so its own files (the compose file, Dockerfiles and scripts) carry no grant of reuse until one is added. ConceptNet's data, which the loader downloads, is published by its authors under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) and needs that attribution wherever you use it; see [conceptnet.io](https://conceptnet.io/) and the upstream repository for the terms of their code.
