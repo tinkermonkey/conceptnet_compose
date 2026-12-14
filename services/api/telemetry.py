@@ -94,7 +94,19 @@ def _init_logging(resource: Resource) -> LoggerProvider:
 
 
 def init_telemetry(app):
-    """Wire OTel into the Flask app. Must be called after the app is imported."""
+    """Wire OTel into the Flask app. Must be called after the app is imported.
+
+    Telemetry is off unless ``OTEL_EXPORTER_OTLP_ENDPOINT`` is set: with no
+    collector named, nothing is exported and the app runs uninstrumented.
+    """
+    endpoint = os.environ.get("OTEL_EXPORTER_OTLP_ENDPOINT", "").strip()
+    if not endpoint:
+        logging.basicConfig(level=logging.INFO)
+        logging.getLogger(__name__).info(
+            "OpenTelemetry off: set OTEL_EXPORTER_OTLP_ENDPOINT to export traces and logs"
+        )
+        return app
+
     resource = _build_resource()
     _init_tracing(resource)
     LoggingInstrumentor().instrument(set_logging_format=True)
@@ -111,7 +123,6 @@ def init_telemetry(app):
     )
     RequestsInstrumentor().instrument()
 
-    endpoint = os.environ.get("OTEL_EXPORTER_OTLP_ENDPOINT", "<unset>")
     logging.getLogger(__name__).info(
         "OpenTelemetry initialized (otlp endpoint=%s)", endpoint
     )

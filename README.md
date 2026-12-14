@@ -87,7 +87,7 @@ python test_api.py --url http://localhost:8084
 
 ## Telemetry
 
-The API service is instrumented with [OpenTelemetry](https://opentelemetry.io/) (`services/api/telemetry.py`): it sends traces and logs over OTLP gRPC to `OTEL_EXPORTER_OTLP_ENDPOINT`. Set that variable in `.env` to your own collector. The default in `.env.example` and `docker-compose.yml` is an address on a private network that other machines won't reach.
+The API service is instrumented with [OpenTelemetry](https://opentelemetry.io/) (`services/api/telemetry.py`): it sends traces and logs over OTLP gRPC to `OTEL_EXPORTER_OTLP_ENDPOINT`. Telemetry is off until you set that variable in `.env` to your own collector, for example `http://localhost:4317`; with it unset, the API exports nothing.
 
 ## API endpoints
 
