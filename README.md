@@ -177,4 +177,4 @@ Issues and pull requests are welcome at [tinkermonkey/conceptnet_compose](https:
 
 ## License
 
-This repository has no license yet, so its own files (the compose file, Dockerfiles and scripts) carry no grant of reuse until one is added. ConceptNet's data, which the loader downloads, is published by its authors under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) and needs that attribution wherever you use it; see [conceptnet.io](https://conceptnet.io/) and the upstream repository for the terms of their code.
+This repository's own files (the compose file, Dockerfiles and scripts) are released under the [MIT License](LICENSE). ConceptNet's data, which the loader downloads, is published by its authors under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) and needs that attribution wherever you use it; see [conceptnet.io](https://conceptnet.io/) and the upstream repository for the terms of their code.
