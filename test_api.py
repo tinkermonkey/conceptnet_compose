@@ -16,6 +16,10 @@ from conceptnet5 import uri as cnuri
 
 BASE_URL = "http://localhost:8084"
 
+_parser = argparse.ArgumentParser(description="Exercise each endpoint of a local ConceptNet API.")
+_parser.add_argument("--url", default=BASE_URL, help=f"API base URL (default: {BASE_URL})")
+BASE_URL = _parser.parse_args().url.rstrip("/")
+
 PASS = "\033[32mPASS\033[0m"
 FAIL = "\033[31mFAIL\033[0m"
 SKIP = "\033[33mSKIP\033[0m"
